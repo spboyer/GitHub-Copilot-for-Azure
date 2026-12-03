@@ -1,0 +1,16 @@
+id: troubleshoot-observability
+name: Invoke troubleshoot-observability
+tags:
+  - integration
+  - smoke
+  - routing
+inputs:
+  prompt: Invoke troubleshoot-observability skill and describe what it can do
+graders:
+  - type: skill_invocation
+    name: invoke-troubleshoot-observability
+    config:
+      mode: any_order
+      required_skills:
+        - troubleshoot-observability
+      allow_extra: true

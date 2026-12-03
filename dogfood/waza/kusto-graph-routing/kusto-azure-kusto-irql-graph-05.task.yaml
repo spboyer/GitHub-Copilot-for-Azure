@@ -1,0 +1,18 @@
+id: kusto-azure-kusto-irql-graph-05
+name: 'Negative: native graph operators without visualization'
+description: 'Source: evals\azure-kusto-graph-skills\azure-kusto-irql-graph\eval.yaml; stimulus: Negative:
+  native graph operators without visualization'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Use make-graph and graph-match to find shortest paths between nodes in my Kusto data
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-kusto-irql-graph

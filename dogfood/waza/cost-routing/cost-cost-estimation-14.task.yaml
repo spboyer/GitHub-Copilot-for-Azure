@@ -1,0 +1,22 @@
+id: cost-cost-estimation-14
+name: Negative configured budget health
+description: 'Source: evals\azure-cost\cost-estimation\eval.yaml; stimulus: Negative configured budget
+  health'
+tags:
+- integration
+- full
+- llm
+- boundary
+inputs:
+  prompt: My configured Azure Cost Management quarterly budget is projected to exceed its limit. Show
+    the budget, current spend, forecast, and active alerts.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - cost-governance
+    forbidden_skills:
+    - cost-estimation

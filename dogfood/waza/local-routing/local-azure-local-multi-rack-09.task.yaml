@@ -1,0 +1,18 @@
+id: local-azure-local-multi-rack-09
+name: 'Negative: public Azure networking'
+description: 'Source: evals\azure-local-skills\azure-local-multi-rack\eval.yaml; stimulus: Negative: public
+  Azure networking'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Create a virtual network and subnet in Azure eastus.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-local-multi-rack

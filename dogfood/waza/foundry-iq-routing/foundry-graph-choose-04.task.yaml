@@ -1,0 +1,18 @@
+id: foundry-graph-choose-04
+name: 'Negative (graph-choose): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-choose.eval.yaml; stimulus: Negative (graph-choose):
+  request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Write a Kusto graph query to find shortest paths between users
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

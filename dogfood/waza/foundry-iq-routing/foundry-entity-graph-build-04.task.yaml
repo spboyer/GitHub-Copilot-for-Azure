@@ -1,0 +1,18 @@
+id: foundry-entity-graph-build-04
+name: 'Negative (entity-graph-build): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-build.eval.yaml; stimulus: Negative
+  (entity-graph-build): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Deploy an Azure Kubernetes Service cluster with managed Prometheus monitoring.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

@@ -1,0 +1,18 @@
+id: foundry-search-10
+name: 'Negative: Microsoft Graph user listing'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Negative: Microsoft
+  Graph user listing'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Use the Microsoft Graph API to list every user in my Microsoft Entra tenant with their job titles.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

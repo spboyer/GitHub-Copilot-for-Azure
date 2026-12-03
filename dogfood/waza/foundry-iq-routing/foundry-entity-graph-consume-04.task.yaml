@@ -1,0 +1,18 @@
+id: foundry-entity-graph-consume-04
+name: 'Negative (entity-graph-consume): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-consume.eval.yaml; stimulus: Negative
+  (entity-graph-consume): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Query an Azure Cosmos DB Gremlin graph for shortest paths between vertices.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

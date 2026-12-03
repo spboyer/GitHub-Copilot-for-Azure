@@ -1,0 +1,18 @@
+id: local-azure-local-08
+name: 'Negative: public Azure VM sizing'
+description: 'Source: evals\azure-local-skills\azure-local\eval.yaml; stimulus: Negative: public Azure
+  VM sizing'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Recommend a VM size for my public Azure workload in eastus and create it.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-local

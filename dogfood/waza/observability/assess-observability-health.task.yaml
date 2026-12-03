@@ -1,0 +1,16 @@
+id: assess-observability-health
+name: Invoke assess-observability-health
+tags:
+  - integration
+  - smoke
+  - routing
+inputs:
+  prompt: Invoke assess-observability-health skill and describe what it can do
+graders:
+  - type: skill_invocation
+    name: invoke-assess-observability-health
+    config:
+      mode: any_order
+      required_skills:
+        - assess-observability-health
+      allow_extra: true

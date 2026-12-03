@@ -1,0 +1,18 @@
+id: local-azure-local-09
+name: 'Negative: public AKS cluster creation'
+description: 'Source: evals\azure-local-skills\azure-local\eval.yaml; stimulus: Negative: public AKS cluster
+  creation'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Create a production-ready AKS cluster in Azure with a private API server.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-local

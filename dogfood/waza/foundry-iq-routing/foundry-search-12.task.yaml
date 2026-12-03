@@ -1,0 +1,19 @@
+id: foundry-search-12
+name: 'Negative: Continuous agent evaluation'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Negative: Continuous
+  agent evaluation'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Set up continuous evaluation for my Foundry agent so groundedness and coherence scores are tracked
+    in production every day.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

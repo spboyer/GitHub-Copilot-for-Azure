@@ -1,0 +1,16 @@
+id: verify-observability-fix
+name: Invoke verify-observability-fix
+tags:
+  - integration
+  - smoke
+  - routing
+inputs:
+  prompt: Invoke verify-observability-fix skill and describe what it can do
+graders:
+  - type: skill_invocation
+    name: invoke-verify-observability-fix
+    config:
+      mode: any_order
+      required_skills:
+        - verify-observability-fix
+      allow_extra: true

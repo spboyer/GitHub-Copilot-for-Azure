@@ -1,0 +1,24 @@
+name: foundry-iq-routing-checks
+scenario: foundry-iq-routing-checks
+description: Skill routing checks converted from the pinned upstream evals.
+skill: dogfood-router
+schemaVersion: '2.0'
+version: '1.0'
+config:
+  trials_per_task: 5
+  timeout_seconds: 600
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  inject_skill_body: false
+  skill_directories:
+  - ..\observability
+  - ..\..\..\plugins\foundry-iq-skills\skills\foundry-iq
+  required_skills:
+  - foundry-iq
+metrics:
+- name: task_completion
+  weight: 1.0
+  threshold: 0.8
+tasks:
+- '*.task.yaml'

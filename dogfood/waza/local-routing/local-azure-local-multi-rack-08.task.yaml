@@ -1,0 +1,18 @@
+id: local-azure-local-multi-rack-08
+name: 'Negative: rack aware clustering is standard scale'
+description: 'Source: evals\azure-local-skills\azure-local-multi-rack\eval.yaml; stimulus: Negative: rack
+  aware clustering is standard scale'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: How do I deploy a rack aware cluster across two rooms with 8 nodes?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-local-multi-rack

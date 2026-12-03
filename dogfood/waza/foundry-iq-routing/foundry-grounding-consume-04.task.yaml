@@ -1,0 +1,18 @@
+id: foundry-grounding-consume-04
+name: 'Negative (grounding-consume): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-consume.eval.yaml; stimulus: Negative
+  (grounding-consume): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: List active consumer groups on an Azure Event Hubs namespace.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

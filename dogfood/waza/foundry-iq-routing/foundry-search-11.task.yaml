@@ -1,0 +1,18 @@
+id: foundry-search-11
+name: 'Negative: Cosmos DB throughput'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Negative: Cosmos
+  DB throughput'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: My Azure Cosmos DB container is getting 429 errors. How should I change its provisioned throughput?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

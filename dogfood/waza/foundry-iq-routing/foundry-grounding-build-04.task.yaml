@@ -1,0 +1,18 @@
+id: foundry-grounding-build-04
+name: 'Negative (grounding-build): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-build.eval.yaml; stimulus: Negative
+  (grounding-build): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Import a BACPAC file into an Azure SQL Database using sqlpackage.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

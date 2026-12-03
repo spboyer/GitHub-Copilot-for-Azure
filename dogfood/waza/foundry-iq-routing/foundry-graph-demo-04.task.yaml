@@ -1,0 +1,18 @@
+id: foundry-graph-demo-04
+name: 'Negative (graph-demo): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-demo.eval.yaml; stimulus: Negative (graph-demo):
+  request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Write a KQL graph-match query for lateral movement
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

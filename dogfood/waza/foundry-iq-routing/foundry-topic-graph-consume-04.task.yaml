@@ -1,0 +1,18 @@
+id: foundry-topic-graph-consume-04
+name: 'Negative (topic-graph-consume): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-consume.eval.yaml; stimulus: Negative
+  (topic-graph-consume): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Query Azure Monitor Application Insights for failed HTTP requests over the last 24 hours.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

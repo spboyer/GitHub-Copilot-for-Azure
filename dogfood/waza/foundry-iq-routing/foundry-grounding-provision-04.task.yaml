@@ -1,0 +1,18 @@
+id: foundry-grounding-provision-04
+name: 'Negative (grounding-provision): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-provision.eval.yaml; stimulus: Negative
+  (grounding-provision): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Create an Azure Cache for Redis Enterprise instance with active geo-replication.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

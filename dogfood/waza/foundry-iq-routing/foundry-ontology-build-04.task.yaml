@@ -1,0 +1,18 @@
+id: foundry-ontology-build-04
+name: 'Negative (ontology-build): Bicep template request'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-build.eval.yaml; stimulus: Negative
+  (ontology-build): Bicep template request'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Generate a Bicep template for an Azure App Service plan and web app.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

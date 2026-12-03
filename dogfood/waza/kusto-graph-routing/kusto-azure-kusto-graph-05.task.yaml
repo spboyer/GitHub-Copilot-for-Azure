@@ -1,0 +1,18 @@
+id: kusto-azure-kusto-graph-05
+name: 'Negative: plain KQL query without graph'
+description: 'Source: evals\azure-kusto-graph-skills\azure-kusto-graph\eval.yaml; stimulus: Negative:
+  plain KQL query without graph'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Write a KQL query to count events by hour in my Kusto database
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-kusto-graph

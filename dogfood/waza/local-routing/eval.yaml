@@ -1,0 +1,26 @@
+name: local-routing-checks
+scenario: local-routing-checks
+description: Skill routing checks converted from the pinned upstream evals.
+skill: dogfood-router
+schemaVersion: '2.0'
+version: '1.0'
+config:
+  trials_per_task: 3
+  timeout_seconds: 600
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  inject_skill_body: false
+  skill_directories:
+  - ..\observability
+  - ..\..\..\plugins\azure-local-skills\skills\azure-local
+  - ..\..\..\plugins\azure-local-skills\skills\azure-local-multi-rack
+  required_skills:
+  - azure-local
+  - azure-local-multi-rack
+metrics:
+- name: task_completion
+  weight: 1.0
+  threshold: 0.8
+tasks:
+- '*.task.yaml'

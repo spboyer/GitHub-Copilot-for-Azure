@@ -1,0 +1,16 @@
+id: connect-observability
+name: Invoke connect-observability
+tags:
+  - integration
+  - smoke
+  - routing
+inputs:
+  prompt: Invoke connect-observability skill and describe what it can do
+graders:
+  - type: skill_invocation
+    name: invoke-connect-observability
+    config:
+      mode: any_order
+      required_skills:
+        - connect-observability
+      allow_extra: true

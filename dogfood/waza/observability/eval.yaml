@@ -1,0 +1,33 @@
+name: azure-observability-routing
+scenario: azure-observability-routing
+description: Routing checks converted from the upstream observability suites.
+skill: dogfood-router
+schemaVersion: "2.0"
+version: "1.0"
+
+config:
+  trials_per_task: 1
+  timeout_seconds: 600
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  inject_skill_body: false
+  skill_directories:
+    - '.'
+    - '..\..\..\plugins\azure-observability\skills\assess-observability-health'
+    - '..\..\..\plugins\azure-observability\skills\connect-observability'
+    - '..\..\..\plugins\azure-observability\skills\troubleshoot-observability'
+    - '..\..\..\plugins\azure-observability\skills\verify-observability-fix'
+  required_skills:
+    - assess-observability-health
+    - connect-observability
+    - troubleshoot-observability
+    - verify-observability-fix
+
+metrics:
+  - name: task_completion
+    weight: 1.0
+    threshold: 1.0
+
+tasks:
+  - "*.task.yaml"

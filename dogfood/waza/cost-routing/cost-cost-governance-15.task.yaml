@@ -1,0 +1,21 @@
+id: cost-cost-governance-15
+name: Negative planning target forecast
+description: 'Source: evals\azure-cost\cost-governance\eval.yaml; stimulus: Negative planning target forecast'
+tags:
+- integration
+- full
+- llm
+- boundary
+inputs:
+  prompt: I have not configured an Azure budget. Forecast whether my subscription will exceed my $50,000
+    quarterly planning target based on the last 90 days.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - cost-estimation
+    forbidden_skills:
+    - cost-governance

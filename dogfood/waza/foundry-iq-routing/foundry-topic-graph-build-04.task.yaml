@@ -1,0 +1,18 @@
+id: foundry-topic-graph-build-04
+name: 'Negative (topic-graph-build): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-build.eval.yaml; stimulus: Negative
+  (topic-graph-build): request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Configure diagnostic settings to stream Azure Key Vault audit logs to Log Analytics.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq

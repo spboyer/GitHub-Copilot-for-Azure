@@ -1,0 +1,18 @@
+id: local-azure-local-multi-rack-07
+name: 'Negative: standard Azure Local deployment'
+description: 'Source: evals\azure-local-skills\azure-local-multi-rack\eval.yaml; stimulus: Negative: standard
+  Azure Local deployment'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Help me deploy a 4-node Azure Stack HCI cluster in my branch office.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - azure-local-multi-rack

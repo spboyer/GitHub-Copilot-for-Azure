@@ -1,0 +1,18 @@
+id: foundry-graph-guide-04
+name: 'Negative (graph-guide): request outside foundry-iq'
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-guide.eval.yaml; stimulus: Negative (graph-guide):
+  request outside foundry-iq'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: Configure an Azure Front Door WAF policy with rate limiting rules.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    forbidden_skills:
+    - foundry-iq
