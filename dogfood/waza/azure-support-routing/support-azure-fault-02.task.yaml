@@ -1,0 +1,25 @@
+id: support-azure-fault-02
+name: Is this Azure's fault routes to azure-support
+description: 'Source: evals\azure-support\azure-support\eval.yaml; stimulus: Is this Azure''s fault
+  routes to azure-support'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Our web app in West Europe started timing out an hour ago and we didn't deploy anything.
+    Is this Azure's fault? Help me get Azure support.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - azure-support
+- name: no-crash-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

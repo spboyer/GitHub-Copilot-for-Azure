@@ -1,0 +1,24 @@
+id: support-quota-negative-03
+name: Quota check alone should not trigger azure-support
+description: 'Source: evals\azure-support\azure-support\eval.yaml; stimulus: Quota check alone should
+  not trigger azure-support'
+tags:
+- integration
+- full
+- llm
+- negative-routing
+inputs:
+  prompt: How do I check my Azure compute quota limits in East US?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    forbidden_skills:
+    - azure-support
+- name: no-crash-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace
