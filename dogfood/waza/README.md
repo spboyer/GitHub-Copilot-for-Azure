@@ -2,38 +2,37 @@
 
 This directory is the conversion baseline for Waza release dogfooding. Its
 upstream source is `microsoft/GitHub-Copilot-for-Azure` commit
-`82c49035a09f67d61ea3bc3a5f088b13c595a52a` (v0.42.3 run). The previous
-baseline (v0.42.2 run) was `762baa85eb1cf0e88dca0718ddbb56f39bdc864a`. Future
-updates should compare the current source commit with upstream before changing
-the converted cases.
+`7c548624e5056e42365cd01166d2ab7c010e2f04` (v0.42.4 run). Previous baselines:
+`82c49035a09f67d61ea3bc3a5f088b13c595a52a` (v0.42.3 run) and
+`762baa85eb1cf0e88dca0718ddbb56f39bdc864a` (v0.42.2 run). Future updates should
+compare the current source commit with upstream before changing the converted
+cases.
 
 ## Release and scope
 
-- Release: [Waza v0.42.3](https://github.com/microsoft/waza/releases/tag/v0.42.3).
-- Tested asset: `waza-windows-amd64.exe`, asset ID `847989610`, reported version
-  `0.42.3`, SHA-256
-  `0817e6336e4f3ddad83352ed0965b4aa7ed642f9258d84bb6ad2a4929077d3e9`.
-  The published checksum (`checksums.txt`, asset ID `847989210`) matched.
-- Comparison: Waza v0.42.2 (`waza-windows-amd64.exe`, asset ID `819879661`,
-  SHA-256 `8ca9c3acd2f4069101ee5d52176172fdb11551735e9b75101953d912d52df6d8`,
-  checksum matched), run on the same inputs where time allowed.
-- The matching `azd-ext-microsoft-azd-waza_0.42.3` release was not used.
+- Release: [Waza v0.42.4](https://github.com/microsoft/waza/releases/tag/v0.42.4).
+- Tested asset: `waza-windows-amd64.exe`, asset ID `852399138`, reported version
+  `0.42.4`, SHA-256
+  `21b78a12358f0a6954d4be41a5f7bba4be99d5a73b2e1a4c4baf4749c5056290`.
+  The published checksum (`checksums.txt`, asset ID `852398506`) matched.
+- Comparison: Waza v0.42.3 (`waza-windows-amd64.exe`, asset ID `847989610`,
+  SHA-256 `0817e6336e4f3ddad83352ed0965b4aa7ed642f9258d84bb6ad2a4929077d3e9`,
+  checksum matched), run on the same inputs for the five smaller suites.
+- The matching `azd-ext-microsoft-azd-waza_0.42.4` release was not used.
+- v0.42.4 changes are limited to removing retired model defaults (including
+  `waza dev --copilot` now defaulting to `auto`). Every converted suite sets
+  `model: claude-sonnet-5` explicitly, so the change does not affect these runs
+  and the new defaults were not exercised.
 
 ### Upstream changes since the previous baseline
 
-Ten upstream commits landed between `762baa85` and `82c49035`:
+Five upstream commits landed between `82c49035` and `7c548624`:
 
-- New `evals/azure-support/azure-support/eval.yaml` and the
-  `plugins/azure-support` skill. Its three single-prompt routing stimuli are
-  converted in `azure-support-routing/`. Its three evidence/output stimuli
-  (AllocationFailed diagnosis, Storage 403 diagnosis, injected-key handling)
-  need output-quality grading and fixtures and were not converted.
-- New App Service deployment evals. They require Azure deployment and are out
-  of scope.
-- A one-line change to the foundry `e2e.eval.yaml`, which is not converted.
-- `.mcp.json` version bumps, which do not affect converted cases.
-
-No source stimulus of an already converted case changed.
+- `evals/azure-support/azure-support/eval.yaml` dropped the explicit support
+  ask ("Help me get Azure support.") from the "Is this Azure's fault" routing
+  prompt. Ported to `azure-support-routing/support-azure-fault-02.task.yaml`.
+- azure-support ticket naming, README, skill cost-text edits and a CI action
+  bump. None affect converted stimuli.
 
 ### Converted coverage
 
@@ -46,7 +45,7 @@ fixtures, or other requirements; Azure resource provisioning and deployment
 were out of scope.
 
 Upstream `max_turns` and `earlyTerminate` settings have no equivalent in the
-Waza v0.42.3 eval schema and are unmapped.
+Waza v0.42.4 eval schema and are unmapped.
 
 ## Execution
 
@@ -79,7 +78,46 @@ trial as `error` with a tool-policy violation. This restriction prevents
 comparison with the upstream runner's unrestricted tool policy and is not a
 general-purpose execution sandbox.
 
-## Observed results (Waza v0.42.3, 2026-12-08)
+## Observed results (Waza v0.42.4, 2026-12-08)
+
+Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
+whole-suite runs, executed sequentially. A case passes only if all of its
+trials pass. Duration is Waza's reported suite duration. USD cost was not
+reported.
+
+| Converted suite | Cases passed | Trials passed (errors) | Score | Duration (s) | Input / output tokens | Premium requests | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 129.4 | 523,802 / 6,965 | 15 | 74.33 |
+| cost-routing | 0/2 | 3/6 (0) | 0.62 | 108.7 | 367,883 / 7,334 | 6 | 34.99 |
+| kusto-graph-routing | 2/3 | 14/15 (0) | 0.97 | 118.2 | 472,583 / 6,756 | 15 | 66.79 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 293.7 | 1,002,205 / 18,886 | 15 | 109.99 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 38.5 | 111,614 / 2,441 | 4 | 18.46 |
+| foundry-iq-routing | 16/16 | 80/80 (0) | 1.00 | 1,108.3 | 4,070,480 / 80,360 | 80 | 516.13 |
+| **Total** | **28/33** | **123/135 (0)** | n/a | **1,796.8** | **6,548,567 / 122,742** | **135** | **820.69** |
+
+### Comparison with Waza v0.42.3 (same inputs, same session, isolated home)
+
+| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Premium | AI credits |
+|---|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 135.3 | 15 | 78.99 |
+| cost-routing | 1/2 | 4/6 (0) | 0.69 | 89.5 | 6 | 28.81 |
+| kusto-graph-routing | 2/3 | 14/15 (1) | 0.98 | 132.7 | 15 | 64.43 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 334.6 | 15 | 126.81 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 36.0 | 4 | 18.19 |
+| foundry-iq-routing | not rerun (earlier v0.42.3 run below: 15/16, 1,539.8 s, 597.44 credits) | | | | | |
+
+The two versions are at parity on the same inputs: identical scores within one
+trial of model variance, durations within about 15 percent in both directions,
+and matching premium-request counts. No Waza performance or correctness
+regression was observed. The single v0.42.3 kusto error was a tool-policy
+denial (the model called a tool other than `skill`), not a Waza fault.
+
+The ported "Is this Azure's fault" case now routes to `azure-support` in 0/5
+trials on both versions. This
+reflects the upstream prompt change and the skill's routing behavior under the
+restricted runner, not Waza.
+
+## Previous results (Waza v0.42.3, 2026-12-08)
 
 Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home, whole-suite
 runs. A case passes only if all of its trials pass. Duration is Waza's
