@@ -9,7 +9,7 @@ tags:
 - routing
 inputs:
   prompt: Our web app in West Europe started timing out an hour ago and we didn't deploy anything.
-    Is this Azure's fault? Help me get Azure support.
+    Is this Azure's fault?
 graders:
 - name: skill-route
   type: skill_invocation
