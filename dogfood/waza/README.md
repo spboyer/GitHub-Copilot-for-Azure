@@ -106,11 +106,31 @@ reported.
 | observability | 4/4 | 4/4 (0) | 1.00 | 36.0 | 4 | 18.19 |
 | foundry-iq-routing | not rerun (earlier v0.42.3 run below: 15/16, 1,539.8 s, 597.44 credits) | | | | | |
 
-The two versions are at parity on the same inputs: identical scores within one
-trial of model variance, durations within about 15 percent in both directions,
-and matching premium-request counts. No Waza performance or correctness
-regression was observed. The single v0.42.3 kusto error was a tool-policy
-denial (the model called a tool other than `skill`), not a Waza fault.
+Only the five smaller suites were rerun on v0.42.3 with the same inputs; the
+parity statement below covers those five suites only. Per suite (v0.42.4 vs
+v0.42.3):
+
+- azure-support-routing: same cases and trials; duration -4%, credits -6%.
+- cost-routing: one fewer passing trial (3/6 vs 4/6), so 0/2 vs 1/2 cases;
+  duration +21%, credits +21%. Six trials is too small to separate this from
+  model variance; every failing trial on both versions was a skill-routing miss
+  (expected skill not invoked), and the extra v0.42.4 miss was in
+  cost-estimation-14.
+- kusto-graph-routing: same passing trials (14/15); v0.42.3 had one error,
+  v0.42.4 none; duration -11%, credits +4%.
+- local-routing: same cases and trials; duration -12%, credits -13%.
+- observability: same cases and trials; duration +7%, credits +1%.
+
+Premium-request counts matched in every rerun suite. No Waza correctness or
+performance regression was observed in those five suites. The single v0.42.3
+kusto error was a tool-policy denial (the model called a tool other than
+`skill`), not a Waza fault.
+
+foundry-iq-routing was not rerun on v0.42.3 in this session, so it has no
+same-session baseline. Its v0.42.4 result (16/16, 1,108.3 s, 516.13 credits)
+can only be compared informally with the earlier v0.42.3 run below (15/16,
+1,539.8 s, 597.44 credits), which ran at a different time and is not a
+controlled comparison.
 
 The ported "Is this Azure's fault" case now routes to `azure-support` in 0/5
 trials on both versions. This
