@@ -115,38 +115,49 @@ reported.
 
 ### Comparison with Waza v0.42.4 (same inputs, same session, isolated home)
 
-| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Premium | AI credits |
-|---|---:|---:|---:|---:|---:|---:|
-| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 142.6 | 15 | 82.76 |
-| cost-routing | 1/2 | 4/6 (0) | 0.67 | 86.9 | 6 | 31.79 |
-| kusto-graph-routing | 3/3 | 15/15 (0) | 1.00 | 137.9 | 15 | 67.54 |
-| local-routing | 3/5 | 10/15 (2) | 0.88 | 305.6 | 15 | 116.73 |
-| observability | 4/4 | 4/4 (0) | 1.00 | 34.8 | 4 | 18.31 |
-| foundry-iq-routing | 13/16 | 77/80 (2) | 0.99 | 1,206.4 | 80 | 622.38 |
-| **Total** | **26/33** | **120/135 (4)** | n/a | **1,914.2** | **135** | **939.51** |
+| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Input / output tokens | Premium | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 142.6 | 627,499 / 8,975 | 15 | 82.76 |
+| cost-routing | 1/2 | 4/6 (0) | 0.67 | 86.9 | 341,373 / 5,631 | 6 | 31.79 |
+| kusto-graph-routing | 3/3 | 15/15 (0) | 1.00 | 137.9 | 468,224 / 8,743 | 15 | 67.54 |
+| local-routing | 3/5 | 10/15 (2) | 0.88 | 305.6 | 1,124,562 / 22,055 | 15 | 116.73 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 34.8 | 111,429 / 2,328 | 4 | 18.31 |
+| foundry-iq-routing | 13/16 | 77/80 (2) | 0.99 | 1,206.4 | 6,118,313 / 92,777 | 80 | 622.38 |
+| **Total** | **26/33** | **120/135 (4)** | n/a | **1,914.2** | **8,791,400 / 140,509** | **135** | **939.51** |
 
 All six suites were rerun on v0.42.4 with the same inputs. Per suite (v0.42.5
 vs v0.42.4):
 
-- azure-support-routing: same cases and trials; duration and credits flat.
-- cost-routing: same cases and trials; duration +21%, credits flat.
+- azure-support-routing: same cases and trials; duration and credits flat;
+  input tokens -3.5%, output tokens -1.0%.
+- cost-routing: same cases and trials; duration +21%, credits flat; input
+  tokens -10.1%, output tokens +29.7%.
 - kusto-graph-routing: one fewer passing trial (a single miss in
-  kusto-azure-kusto-irql-05); duration -9%, credits -2%.
+  kusto-azure-kusto-irql-05); duration -9%, credits -2%; input tokens -3.3%,
+  output tokens -10.2%.
 - local-routing: two more passing trials (v0.42.4 had two tool-policy errors
-  in local-azure-local-08); duration +5%, credits -2%.
-- observability: same cases and trials; duration +1%, credits flat.
-- foundry-iq-routing: one more passing trial; duration +12%, credits -8%,
-  input tokens -20%.
+  in local-azure-local-08); duration +5%, credits -2%; input tokens -7.2%,
+  output tokens +6.5%.
+- observability: same cases and trials; duration +1%, credits flat; input
+  tokens +0.1%, output tokens +0.6%.
+- foundry-iq-routing: one more passing trial; duration +12%, credits -8%;
+  input tokens -20.1%, output tokens +17.7%.
+
+Totals: input tokens -15.7% (7,406,800 vs 8,791,400), output tokens +13.2%
+(159,039 vs 140,509). Waza reports token, premium-request and AI-credit usage
+but not USD cost, so USD cost is unavailable for both versions.
 
 Premium-request counts matched in every suite. Every failing trial on both
 versions was a skill-routing miss (expected skill not invoked) and every error
 trial was a tool-policy denial (the model called `bash` or `view`, which the
 restricted runner does not allow); neither is a Waza fault. The foundry-iq and
 cost-routing duration increases occur alongside equal or lower credits and
-token use, and the v0.42.4 foundry-iq duration itself varied from 1,108.3 s
-(2026-12-08) to 1,206.4 s here, so they are attributed to model latency
-variance rather than the Waza version. No Waza correctness or performance
-regression was observed.
+lower input tokens, but higher model output tokens (+17.7% and +29.7%), and
+the v0.42.4 foundry-iq duration itself varied from 1,108.3 s (2026-12-08) to
+1,206.4 s here. They are attributed to model response-length and latency
+variance rather than the Waza version, which changed only `waza check`
+compatibility validation. No Waza correctness or performance regression was
+observed.
 
 The "Is this Azure's fault" case (support-azure-fault-02) still routes to
 `azure-support` in 0/5 trials on both versions after the upstream skill
