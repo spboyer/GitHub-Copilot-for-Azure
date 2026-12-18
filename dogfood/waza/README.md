@@ -2,7 +2,8 @@
 
 This directory is the conversion baseline for Waza release dogfooding. Its
 upstream source is `microsoft/GitHub-Copilot-for-Azure` commit
-`d71f7a7c5718183ed5e4d00e54954df45e054258` (v0.42.6 run). Previous baselines:
+`cdf1a5445b038ae81a1d893aefcbd23418de48f9` (v0.42.8 run). Previous baselines:
+`d71f7a7c5718183ed5e4d00e54954df45e054258` (v0.42.6 run),
 `339d24bc8e4f74dcf101d7b386d57e014a919790` (v0.42.5 run),
 `7c548624e5056e42365cd01166d2ab7c010e2f04` (v0.42.4 run),
 `82c49035a09f67d61ea3bc3a5f088b13c595a52a` (v0.42.3 run) and
@@ -12,33 +13,39 @@ cases.
 
 ## Release and scope
 
-- Release: [Waza v0.42.6](https://github.com/microsoft/waza/releases/tag/v0.42.6)
-  (source commit `a9df9c4826084270c78eda0a7ba97b22ed38fb16`).
-- Tested asset: `waza-windows-amd64.exe`, asset ID `898400974`, reported version
-  `0.42.6`, SHA-256
-  `1bdc0b13c0993c3cb1d955a6316c9e287ba06a4362849d932e98b822885838b5`.
-  The published checksum (`checksums.txt`, asset ID `898400198`), the
-  per-asset `.sha256` sidecar and the API asset digest matched; the
-  `.source-sha.txt` sidecar names the tag commit.
-- Comparison: Waza v0.42.5 (`waza-windows-amd64.exe`, now asset ID `865785430`
-  after the v0.42.5 Release CLI rerun, SHA-256 unchanged at
-  `612c6894cf542447a414fb4585ee6c3565168d6cc96ea077954868ff5f08934a`,
-  checksum matched), run on the same inputs for all six suites.
-- No `azd-ext-microsoft-azd-waza_0.42.6` release exists: the Release Extension
-  job failed (microsoft/waza#1421). The v0.42.6 release was first published by
-  the legacy Squad Release workflow with only a Linux binary, before the
-  official Release workflow uploaded the platform assets
-  (microsoft/waza#1422). The Windows asset was installed only after it was
-  published with its checksums.
-- v0.42.6 changes no eval schema used by these suites, so the converted suites
-  needed no format changes. Changes exercised here: stable JUnit testcase
-  identities (microsoft/waza#1253, microsoft/waza#1254), `waza gate`
-  per-task regressions and comparability, and early `waza run --format`
-  validation. The new `agent_directories` setting was not adopted, so the
-  router agent stays wired through `skill_directories` for comparability. See
-  "Release-specific verification (v0.42.6)" below.
+- Release: [Waza v0.42.8](https://github.com/microsoft/waza/releases/tag/v0.42.8)
+  (source commit `99cf71b00a2296a52635ac71668aa9bb5740e9e8`).
+- Tested asset: `waza-windows-amd64.exe`, asset ID `901878012`, reported version
+  `0.42.8`, SHA-256
+  `95d374338737f3cf0e196a83ad74347522904d012c4d9ecc41cd0772a725f7f3`.
+  The published `checksums.txt`, the per-asset `.sha256` sidecar and the API
+  asset digest matched; the `.source-sha.txt` sidecar names the tag commit.
+- Comparison: Waza v0.42.6 (`waza-windows-amd64.exe`, asset ID `898400974`,
+  SHA-256 `1bdc0b13c0993c3cb1d955a6316c9e287ba06a4362849d932e98b822885838b5`,
+  checksum matched), run on the same inputs for all six suites in parallel
+  with the v0.42.8 run.
+- v0.42.7 was skipped as a dogfood target because v0.42.8 was already
+  published when this run started. v0.42.7 changed only CI and release
+  workflows. Its azd extension release failed
+  (`fork/exec /usr/bin/gh: argument list too long` from the full CHANGELOG
+  release notes), so there is no `azd-ext-microsoft-azd-waza_0.42.7`; this was
+  fixed by microsoft/waza#1439 and `azd-ext-microsoft-azd-waza_0.42.8` exists.
+- v0.42.8 changes no eval schema used by these suites, so the converted suites
+  needed no format changes. The user-facing change exercised here is the new
+  `--workspace-root` / `WAZA_WORKSPACE_ROOT` option (microsoft/waza#1278). See
+  "Release-specific verification (v0.42.8)" below.
 
 ### Upstream changes since the previous baseline
+
+Two upstream commits landed between `d71f7a7c` and `cdf1a544` and were merged
+into this branch. Neither changes a converted source eval file or a converted
+skill's frontmatter:
+
+- microsoft-foundry LangGraph hosting tracing and dependency guidance
+  (reference docs under `foundry-agent/create`).
+- CODEOWNERS entries for the Azure App Service skill.
+
+### Upstream changes in the v0.42.6 run
 
 Eleven upstream commits landed between `339d24bc` and `d71f7a7c` and were
 merged into this branch. None change a converted source eval file:
@@ -120,7 +127,71 @@ trial as `error` with a tool-policy violation. This restriction prevents
 comparison with the upstream runner's unrestricted tool policy and is not a
 general-purpose execution sandbox.
 
-## Observed results (Waza v0.42.6, 2026-12-17)
+## Observed results (Waza v0.42.8, 2026-12-18)
+
+Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
+whole-suite runs. v0.42.8 and v0.42.6 each ran their suites sequentially, and
+the two versions ran concurrently on the same inputs, so durations are
+comparable but include shared host load. A case passes only if all of its
+trials pass. Duration is Waza's reported suite duration. USD cost was not
+reported.
+
+| Converted suite | Cases passed | Trials passed (errors) | Score | Duration (s) | Input / output tokens | Premium requests | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 11/15 (0) | 0.90 | 136.8 | 707,155 / 8,356 | 15 | 87.79 |
+| cost-routing | 1/2 | 3/6 (0) | 0.62 | 123.9 | 409,110 / 8,600 | 6 | 36.57 |
+| kusto-graph-routing | 3/3 | 15/15 (0) | 1.00 | 122.0 | 413,344 / 7,385 | 15 | 63.16 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 307.0 | 1,024,924 / 20,547 | 15 | 114.96 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 41.7 | 110,832 / 2,773 | 4 | 19.19 |
+| foundry-iq-routing | 13/16 | 77/80 (2) | 0.99 | 1,383.9 | 6,377,812 / 103,371 | 80 | 645.71 |
+| **Total** | **27/33** | **122/135 (2)** | n/a | **2,115.3** | **9,043,177 / 151,032** | **135** | **967.38** |
+
+### Comparison with Waza v0.42.6 (same inputs, same session, isolated home)
+
+| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Input / output tokens | Premium | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 143.5 | 696,767 / 9,093 | 15 | 87.07 |
+| cost-routing | 1/2 | 3/6 (0) | 0.61 | 116.0 | 357,862 / 7,900 | 6 | 34.87 |
+| kusto-graph-routing | 3/3 | 15/15 (0) | 1.00 | 131.0 | 503,848 / 7,737 | 15 | 68.47 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 289.9 | 1,394,525 / 19,753 | 15 | 126.69 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 37.4 | 110,740 / 2,597 | 4 | 18.50 |
+| foundry-iq-routing | 14/16 | 78/80 (2) | 1.00 | 1,385.0 | 5,601,032 / 102,913 | 80 | 628.27 |
+| **Total** | **28/33** | **122/135 (2)** | n/a | **2,102.8** | **8,664,774 / 149,993** | **135** | **963.87** |
+
+Trial totals, error counts and premium requests are identical (122/135, 2
+errors, 135). Duration differs by +0.6% and AI credits by +0.4%. `waza gate`
+(v0.42.8 against v0.42.6) passed five suites and flagged foundry-iq-routing
+for two single-trial flips: foundry-search-10 (one routing miss in five
+trials) and foundry-topic-graph-build-04 (one tool-policy error). The
+v0.42.6 run had equivalent single-trial errors in foundry-graph-guide-04 and
+foundry-grounding-provision-04, and foundry-search-10 flipped on earlier
+versions too. Every failing trial was a skill-routing miss and every error
+trial a tool-policy denial, so neither is a Waza fault.
+support-azure-fault-02 passed 1/5 on v0.42.8 and 0/5 on v0.42.6;
+cost-cost-governance-15 and local-azure-local-multi-rack-08 fail every trial
+on both. No Waza correctness or performance regression was observed.
+
+### Release-specific verification (v0.42.8)
+
+All checks used the observability suite with an isolated home.
+
+- `--workspace-root` pointing at a missing directory: the run passed 4/4,
+  the directory was created lazily, and no per-task workspace remained after
+  the run (Waza-owned cleanup).
+- `WAZA_WORKSPACE_ROOT` set instead of the flag: same result (4/4, root
+  created, empty afterwards).
+- A root inside the repository was rejected before execution (exit 2,
+  `workspace root overlaps skill discovery working directory`), and no
+  directory was created.
+- A root that is a regular file was rejected before execution (exit 2,
+  `invalid workspace root: ... is not a directory`).
+- On Windows PowerShell 5.1, Waza writes its `level=INFO msg="using Copilot
+  CLI"` line to stderr. A wrapper script that sets
+  `$ErrorActionPreference = 'Stop'` and redirects with `*>` aborts on that
+  line before any task runs. Relax the preference around the native call (as
+  the run scripts now do) or use PowerShell 7.
+
+## Previous results (Waza v0.42.6, 2026-12-17)
 
 Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
 whole-suite runs. Each version ran its suites sequentially; the v0.42.6
@@ -170,7 +241,7 @@ input tokens were also 6.6M here but 4.9M on 2026-12-10, so this is
 run-to-run model variance rather than a Waza change. No Waza correctness or
 performance regression was observed.
 
-### Release-specific verification (v0.42.6)
+### Release-specific verification (v0.42.6 run)
 
 - JUnit: testcase names are now stable identities, for example
   `eval=azure-observability-routing;skill=dogfood-router;task=assess-observability-health`
