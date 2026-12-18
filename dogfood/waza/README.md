@@ -87,11 +87,46 @@ Five upstream commits landed between `82c49035` and `7c548624`:
 
 Six directories convert 33 single-prompt, skill-invocation-only cases whose
 assertions and execution settings could be mapped directly. Each converted
-task identifies its upstream file and stimulus in its description. The
-remaining ~930 upstream stimuli were not converted or run. They need
-additional work to preserve multi-turn behavior, custom execution or grading,
-fixtures, or other requirements; Azure resource provisioning and deployment
-were out of scope.
+task identifies its upstream file and stimulus in its description, except the
+four observability tasks, which match their upstream stimulus by name.
+
+At upstream `cdf1a544`, 118 eval files define 1,017 stimuli. The other 984
+were not converted or run. Each is counted once, under the first blocker that
+applies, in this order:
+
+| Blocker | Stimuli | Why it was not converted |
+|---|---|---|
+| Live Azure (`cost: azure`, `e2e-deployment`, `live-diagnostics`, `foundry-e2e`) | 21 | Needs real Azure resources, deployment or sign-in. Dogfood runs don't provision or deploy. |
+| Per-stimulus setup commands (`environment.commands`, `agent_environment.commands`) | 72 | Task `inputs.environment` is unsupported in v0.42.8: its values aren't applied. Hooks are eval-level only (`before_task` runs in the eval file's folder by default), so each command set needs its own eval. It's not yet confirmed that a hook can prepare the task workspace. |
+| Multi-turn (`turns` with more than one prompt) | 76 | Can map to `inputs.follow_up_prompts`. Not converted yet. |
+| Fixture files (`environment.files`) | 47 | Can map to `inputs.files` or a `context.fixture`. Not converted yet. |
+| Graders other than skill-invocation, output-not-matches and completed | 467 | Uses tool-calls (249), prompt/LLM judge (183), output-matches (174), shell-command-invoked (36), output-contains (27), file-exists (11), file-matches (10) or diff-empty (5). Needs a grader-by-grader semantic mapping. |
+| Single-prompt routing only | 301 | Could be converted directly. Skipped to stay within the run-time budget. |
+
+Measured run time: the 33 converted cases took 2,115 s on v0.42.8. At that
+rate, the 301 routing-only stimuli alone would take about 5.4 hours per Waza
+version. That's well past the roughly 90-minute dogfood bound.
+
+Unconverted stimuli by upstream area:
+
+| Area | Total | Converted | Live Azure | Setup cmds | Multi-turn | Fixtures | Graders | Routing (budget) |
+|---|---|---|---|---|---|---|---|---|
+| aks-skills | 66 | 0 | 0 | 0 | 2 | 0 | 41 | 23 |
+| azure-advisor | 92 | 0 | 0 | 1 | 3 | 0 | 84 | 4 |
+| azure-cost | 69 | 2 | 0 | 0 | 0 | 0 | 28 | 39 |
+| azure-device-provisioning | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
+| azure-kusto-graph-skills | 15 | 3 | 0 | 0 | 0 | 0 | 0 | 12 |
+| azure-local-skills | 18 | 5 | 0 | 0 | 0 | 0 | 2 | 11 |
+| azure-observability | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| azure-skills (28 skills) | 678 | 0 | 21 | 71 | 71 | 47 | 309 | 159 |
+| azure-support | 6 | 3 | 0 | 0 | 0 | 0 | 3 | 0 |
+| foundry-iq-skills | 64 | 16 | 0 | 0 | 0 | 0 | 0 | 48 |
+
+The largest unconverted azure-skills groups are microsoft-foundry (135, mostly
+graders), azure-ai (82), azure-diagnostics (62), azure-prepare (62),
+azure-appservice-deploy (49) and azure-deploy (40, mostly live Azure and setup
+commands). Earlier runs estimated the gap at "~930" without a per-stimulus
+inventory. Use this table instead.
 
 Upstream `max_turns` and `earlyTerminate` settings have no equivalent in the
 Waza v0.42.5 eval schema and are unmapped.
