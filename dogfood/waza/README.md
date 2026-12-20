@@ -168,12 +168,25 @@ Waza v0.42.5 eval schema and are unmapped.
 
 ## Execution
 
+Pinned Waza version: **v0.42.9** (`waza-windows-amd64.exe`, asset ID
+`908643040`, SHA-256
+`a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927`). This
+branch has no Waza workflow, action or installer, so this is the only pin.
+Download that asset from the
+[v0.42.9 release](https://github.com/microsoft/waza/releases/tag/v0.42.9),
+verify its SHA-256 against the release's `checksums.txt`, and confirm that
+`waza --version` reports `0.42.9`. Don't use a global install, the latest
+installer or a source build. A later dogfood run updates this pin on its own
+branch.
+
 Use the exact verified release binary and an isolated, run-owned home,
 configuration, temporary directory, and output directory. From the repository
 root, preflight a suite with:
 
 ```powershell
-$waza = 'C:\path\to\waza-windows-amd64.exe'
+$waza = 'C:\path\to\waza-v0.42.9\waza-windows-amd64.exe'
+$expected = 'a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927'
+if ((Get-FileHash $waza -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'Waza binary is not the pinned v0.42.9 asset' }
 & $waza --no-telemetry --no-update-check preflight 'dogfood\waza\observability\eval.yaml'
 ```
 
