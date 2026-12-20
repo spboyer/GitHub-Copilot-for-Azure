@@ -2,7 +2,8 @@
 
 This directory is the conversion baseline for Waza release dogfooding. Its
 upstream source is `microsoft/GitHub-Copilot-for-Azure` commit
-`cdf1a5445b038ae81a1d893aefcbd23418de48f9` (v0.42.8 run). Previous baselines:
+`b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb` (v0.42.9 run). Previous baselines:
+`cdf1a5445b038ae81a1d893aefcbd23418de48f9` (v0.42.8 run),
 `d71f7a7c5718183ed5e4d00e54954df45e054258` (v0.42.6 run),
 `339d24bc8e4f74dcf101d7b386d57e014a919790` (v0.42.5 run),
 `7c548624e5056e42365cd01166d2ab7c010e2f04` (v0.42.4 run),
@@ -12,6 +13,39 @@ compare the current source commit with upstream before changing the converted
 cases.
 
 ## Release and scope
+
+- Release: [Waza v0.42.9](https://github.com/microsoft/waza/releases/tag/v0.42.9)
+  (source commit `1240a175e7caeefc20451eef396fbafc8f8172b6`). A matching
+  `azd-ext-microsoft-azd-waza_0.42.9` release exists; it was not tested.
+- Tested asset: `waza-windows-amd64.exe`, asset ID `908643040`, reported version
+  `0.42.9`, SHA-256
+  `a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927`.
+  The published `checksums.txt`, the per-asset `.sha256` sidecar and the API
+  asset digest matched; the `.source-sha.txt` sidecar names the tag commit.
+- Comparison: Waza v0.42.8 (asset ID `901878012`, SHA-256
+  `95d374338737f3cf0e196a83ad74347522904d012c4d9ecc41cd0772a725f7f3`,
+  checksum matched), run on the same inputs for all six suites in parallel
+  with the v0.42.9 run.
+- v0.42.9 changes no eval schema used by these suites, so the converted suites
+  needed no format changes. Most of its changes are CI, release and planner
+  workflow changes. The user-facing fixes checked here are listed under
+  "Release-specific verification (v0.42.9)".
+
+### Upstream changes since the previous baseline
+
+Four upstream commits landed between `cdf1a544` and `b2fc2feb` and were merged
+into this branch. None changes an upstream eval file or a skill's frontmatter:
+
+- The upstream Copilot SDK eval runner now loads built plugins (with their
+  MCP servers) rather than bare skill directories
+  (microsoft/GitHub-Copilot-for-Azure#3645). The converted
+  suites still load skills through `skill_directories` without plugin MCP
+  servers, so this widens the gap between the two runners' tool surfaces.
+  There's no released Waza equivalent to map it to.
+- Azure MCP allowlists refreshed to `4.0.0-beta.14`, gh-aw workflow lock
+  updates and a script that updates Azure plugins in awesome-copilot.
+
+## Previous release and scope (v0.42.8 run)
 
 - Release: [Waza v0.42.8](https://github.com/microsoft/waza/releases/tag/v0.42.8)
   (source commit `99cf71b00a2296a52635ac71668aa9bb5740e9e8`).
@@ -35,7 +69,7 @@ cases.
   `--workspace-root` / `WAZA_WORKSPACE_ROOT` option (microsoft/waza#1278). See
   "Release-specific verification (v0.42.8)" below.
 
-### Upstream changes since the previous baseline
+### Upstream changes in the v0.42.8 run
 
 Two upstream commits landed between `d71f7a7c` and `cdf1a544` and were merged
 into this branch. Neither changes a converted source eval file or a converted
@@ -90,14 +124,15 @@ assertions and execution settings could be mapped directly. Each converted
 task identifies its upstream file and stimulus in its description, except the
 four observability tasks, which match their upstream stimulus by name.
 
-At upstream `cdf1a544`, 118 eval files define 1,017 stimuli. The other 984
+At upstream `cdf1a544`, 118 eval files define 1,017 stimuli; no upstream eval
+file changed through `b2fc2feb`, so the counts below still apply. The other 984
 were not converted or run. Each is counted once, under the first blocker that
 applies, in this order:
 
 | Blocker | Stimuli | Why it was not converted |
 |---|---|---|
 | Live Azure (`cost: azure`, `e2e-deployment`, `live-diagnostics`, `foundry-e2e`) | 21 | Needs real Azure resources, deployment or sign-in. Dogfood runs don't provision or deploy. |
-| Per-stimulus setup commands (`environment.commands`, `agent_environment.commands`) | 72 | Task `inputs.environment` is unsupported in v0.42.8: its values aren't applied. Hooks are eval-level only (`before_task` runs in the eval file's folder by default), so each command set needs its own eval. It's not yet confirmed that a hook can prepare the task workspace. |
+| Per-stimulus setup commands (`environment.commands`, `agent_environment.commands`) | 72 | Task `inputs.environment` is unsupported in v0.42.8: its values aren't applied. The v0.42.9 release notes list no change here (not re-tested). Hooks are eval-level only (`before_task` runs in the eval file's folder by default), so each command set needs its own eval. It's not yet confirmed that a hook can prepare the task workspace. |
 | Multi-turn (`turns` with more than one prompt) | 76 | Can map to `inputs.follow_up_prompts`. Not converted yet. |
 | Fixture files (`environment.files`) | 47 | Can map to `inputs.files` or a `context.fixture`. Not converted yet. |
 | Graders other than skill-invocation, output-not-matches and completed | 467 | Uses tool-calls (249), prompt/LLM judge (183), output-matches (174), shell-command-invoked (36), output-contains (27), file-exists (11), file-matches (10) or diff-empty (5). Needs a grader-by-grader semantic mapping. |
@@ -162,7 +197,92 @@ trial as `error` with a tool-policy violation. This restriction prevents
 comparison with the upstream runner's unrestricted tool policy and is not a
 general-purpose execution sandbox.
 
-## Observed results (Waza v0.42.8, 2026-12-18)
+## Observed results (Waza v0.42.9, 2026-12-19)
+
+Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
+whole-suite runs. v0.42.9 and v0.42.8 each ran their suites sequentially, and
+the two versions ran concurrently on the same inputs, so durations are
+comparable but include shared host load. A case passes only if all of its
+trials pass. Duration is Waza's reported suite duration. USD cost was not
+reported.
+
+| Converted suite | Cases passed | Trials passed (errors) | Score | Duration (s) | Input / output tokens | Premium requests | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 130.5 | 549,194 / 8,053 | 15 | 76.35 |
+| cost-routing | 0/2 | 2/6 (0) | 0.58 | 102.6 | 343,870 / 7,017 | 6 | 33.93 |
+| kusto-graph-routing | 2/3 | 12/15 (1) | 0.92 | 130.1 | 528,356 / 8,621 | 15 | 71.15 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 284.8 | 924,935 / 20,511 | 15 | 105.88 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 34.3 | 110,854 / 2,231 | 4 | 18.16 |
+| foundry-iq-routing | 15/16 | 79/80 (0) | 0.99 | 1,244.9 | 6,465,365 / 95,890 | 80 | 660.37 |
+| **Total** | **27/33** | **119/135 (1)** | n/a | **1,927.2** | **8,922,574 / 142,323** | **135** | **965.84** |
+
+### Comparison with Waza v0.42.8 (same inputs, same session, isolated home)
+
+| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Input / output tokens | Premium | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 132.8 | 581,511 / 8,331 | 15 | 79.70 |
+| cost-routing | 1/2 | 4/6 (1) | 0.64 | 106.1 | 319,965 / 7,342 | 6 | 31.39 |
+| kusto-graph-routing | 3/3 | 15/15 (0) | 1.00 | 137.8 | 413,219 / 9,021 | 15 | 64.80 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 314.3 | 916,174 / 23,304 | 15 | 105.69 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 36.0 | 110,877 / 2,439 | 4 | 18.86 |
+| foundry-iq-routing | 14/16 | 77/80 (2) | 0.99 | 1,223.4 | 5,003,174 / 93,366 | 80 | 597.33 |
+| **Total** | **28/33** | **122/135 (3)** | n/a | **1,950.4** | **7,344,920 / 143,803** | **135** | **897.77** |
+
+Premium requests are identical (135). Total duration is 1.2% lower on
+v0.42.9, and AI credits are 7.6% higher, driven by input tokens (+21.5%),
+mostly in foundry-iq-routing (6.5M vs 5.0M). The same suite on the same
+version has ranged from 3.9M to 6.6M input tokens across earlier runs, so this
+is within observed model variance. Output tokens are flat (-1.0%).
+
+`waza gate --on-task-regression warn` (v0.42.9 against v0.42.8) passed four
+suites and flagged two, each caused by one or two trials:
+
+- cost-cost-estimation-14 (trials f/p/p): one routing miss (`cost-governance`
+  not invoked). v0.42.4 had the same single miss in this case.
+- kusto-azure-kusto-irql-05 (trials p/p/f/e/f): two trials invoked the
+  forbidden `azure-kusto-irql` skill, and one trial called
+  `azure-resource-lookup` directly as a tool and was denied by the router
+  agent's `tools: [skill]` policy. v0.42.5 had a single miss in this case.
+
+In the other direction, foundry-iq-routing went from 14/16 to 15/16 cases with
+no error trials (v0.42.8 had two tool-policy errors in
+foundry-topic-graph-build-04 and a miss in foundry-search-12; v0.42.9 missed
+one foundry-search-10 trial). support-azure-fault-02,
+cost-cost-governance-15 and local-azure-local-multi-rack-08 fail every trial
+on both versions. Every failing trial on both versions was a skill-routing
+miss and every error trial a tool-policy denial, which isn't a Waza fault. No
+Waza correctness or performance regression was observed.
+
+### Release-specific verification (v0.42.9)
+
+- `waza run --help` (microsoft/waza#1492): v0.42.8 printed
+  `--snapshot waza replay` because backticks in the usage text were parsed as
+  the argument name; v0.42.9 prints `--snapshot string`.
+- `waza telemetry status` (microsoft/waza#1483), isolated home: with
+  `DO_NOT_TRACK=1` set, v0.42.8 listed both "WAZA_TELEMETRY_OPTOUT requests
+  opt-out" and the hosting-tool reason, although `WAZA_TELEMETRY_OPTOUT` wasn't
+  set; v0.42.9 lists only the hosting-tool reason. With `--no-telemetry`,
+  v0.42.8 also listed the unset `WAZA_TELEMETRY_OPTOUT`; v0.42.9 lists only
+  `--no-telemetry`.
+- Cached outcome in run progress (microsoft/waza#1484) wasn't exercised. With
+  `--cache`, both versions print "Scenario caching disabled because external
+  workflow dependencies are not fully fingerprinted; each task executes again."
+  for the observability suite and rerun every task.
+- Container usage metrics after a runner timeout (microsoft/waza#1490) weren't
+  exercised: these suites don't use a container runner.
+
+### Known issue found in this run
+
+With more than one trial per task, the `--transcript-dir` file for a task
+concatenates every trial's events but keeps only the last trial's
+`validations`, `final_output` and `session`, the last non-empty `error_msg`,
+and the aggregate `status`. For kusto-azure-kusto-irql-05 the file showed
+`status: error` with trial 4's tool-policy error message next to trial 5's
+passing tool-constraint result. This also happens on v0.42.8, so it isn't a
+regression. Use per-trial `runs` in `results.json` when triaging. Filed as
+microsoft/waza#1553.
+
+## Previous results (Waza v0.42.8, 2026-12-18)
 
 Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
 whole-suite runs. v0.42.8 and v0.42.6 each ran their suites sequentially, and
