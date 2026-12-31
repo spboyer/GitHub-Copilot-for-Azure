@@ -2,7 +2,8 @@
 
 This directory is the conversion baseline for Waza release dogfooding. Its
 upstream source is `microsoft/GitHub-Copilot-for-Azure` commit
-`b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb` (v0.42.9 run). Previous baselines:
+`92a006f2adbd0a301ffadf81cf14a1f2722b1492` (v0.43.0 run). Previous baselines:
+`b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb` (v0.42.9 run),
 `cdf1a5445b038ae81a1d893aefcbd23418de48f9` (v0.42.8 run),
 `d71f7a7c5718183ed5e4d00e54954df45e054258` (v0.42.6 run),
 `339d24bc8e4f74dcf101d7b386d57e014a919790` (v0.42.5 run),
@@ -13,6 +14,69 @@ compare the current source commit with upstream before changing the converted
 cases.
 
 ## Release and scope
+
+- Release: [Waza v0.43.0](https://github.com/microsoft/waza/releases/tag/v0.43.0)
+  (published 2026-12-30). A matching `azd-ext-microsoft-azd-waza_0.43.0`
+  release exists; it was not tested.
+- Tested asset: `waza-windows-amd64.exe`, asset ID `974781093`, reported version
+  `0.43.0`, SHA-256
+  `6a98dfc05afd16f4c49e20733004c72773c2c79d1294c3e3ab57b983429b59b0`
+  (API asset digest and release sidecar matched).
+- Comparison: Waza v0.42.9 (asset ID `908643040`, SHA-256
+  `a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927`), run on
+  the same inputs for all six suites concurrently with the v0.43.0 run.
+- v0.43.0 changes no eval schema used by these suites. Its user-facing changes
+  checked here are the error fault classification and the separated per-trial
+  transcripts. See "Release-specific verification (v0.43.0)".
+
+### Upstream changes since the previous baseline
+
+Seven upstream commits landed between `b2fc2feb` and `92a006f2` and were
+merged into this branch:
+
+- `harborDependencies` tags on azure-deploy, azure-prepare and azure-validate
+  evals, used only by the upstream Harbor export (no Waza equivalent needed).
+- Two new azure-advisor-actionability stimuli and a new microsoft-foundry
+  brownfield LangGraph E2E stimulus (fixtures, shell tool-call graders). None
+  are converted; they're counted in the backlog below.
+- Harbor early-terminate hooks, skill script hardening (upgrade_bom, Foundry
+  capacity ranking, Azure SQL scripts) and azure-advisor multi-resource
+  guidance. None changes a converted stimulus or a converted skill's
+  frontmatter.
+
+### Tool parity with upstream built plugins
+
+Upstream Copilot SDK runs load built plugins, including each plugin's MCP
+servers (microsoft/GitHub-Copilot-for-Azure#3645). Waza v0.43.0 has no
+plugin-directory option, but its `config.mcp_servers` accepts stdio and HTTP
+servers, so each suite now declares its plugin's `.mcp.json` servers
+explicitly:
+
+| Suite | Plugin | MCP servers mapped |
+|---|---|---|
+| azure-support-routing | azure-support | `azure` (`@azure/mcp@4.0.0-beta.14`, stdio) |
+| cost-routing | azure-cost | `azure-resource-manager-mcp` (HTTP, `CostManagement` toolset) |
+| kusto-graph-routing | azure-kusto-graph-skills | `azure` (stdio) |
+| local-routing | azure-local-skills | `azure` (stdio) |
+| foundry-iq-routing, foundry-iq-routing-backlog | foundry-iq-skills | `azure` (stdio) |
+| observability | azure-observability | none declared |
+
+Remaining tool drift:
+
+- `foundry-iq-graph` is blocked: its launcher path uses
+  `${CLAUDE_PLUGIN_ROOT}`, which Waza doesn't expand, and Waza has no
+  built-plugin directory option to supply it.
+- Plugin hooks aren't loaded (no Waza plugin equivalent).
+- No tool allowlist is applied (`tools` defaults to `["*"]`), matching the
+  plugin `.mcp.json` files. The shared router agent still permits only the
+  `skill` tool, so MCP tool calls are denied as tool-policy errors. Runs use an
+  isolated home with no Azure sign-in, so MCP servers can't act on Azure
+  resources.
+- Transcripts show `session.mcp_server_status_changed`, `mcp_servers_loaded`
+  and `mcp_server_tools_loaded` events, but Waza strips their payloads, so
+  per-server connection status isn't recorded.
+
+## Previous release and scope (v0.42.9 run)
 
 - Release: [Waza v0.42.9](https://github.com/microsoft/waza/releases/tag/v0.42.9)
   (source commit `1240a175e7caeefc20451eef396fbafc8f8172b6`). A matching
@@ -31,7 +95,7 @@ cases.
   workflow changes. The user-facing fixes checked here are listed under
   "Release-specific verification (v0.42.9)".
 
-### Upstream changes since the previous baseline
+### Upstream changes in the v0.42.9 run
 
 Four upstream commits landed between `cdf1a544` and `b2fc2feb` and were merged
 into this branch. None changes an upstream eval file or a skill's frontmatter:
@@ -119,15 +183,26 @@ Five upstream commits landed between `82c49035` and `7c548624`:
 
 ### Converted coverage
 
-Six directories convert 33 single-prompt, skill-invocation-only cases whose
+Seven directories convert 81 single-prompt, skill-invocation-only cases whose
 assertions and execution settings could be mapped directly. Each converted
 task identifies its upstream file and stimulus in its description, except the
 four observability tasks, which match their upstream stimulus by name.
 
-At upstream `cdf1a544`, 118 eval files define 1,017 stimuli; no upstream eval
-file changed through `b2fc2feb`, so the counts below still apply. The other 984
-were not converted or run. Each is counted once, under the first blocker that
-applies, in this order:
+The v0.43.0 run added `foundry-iq-routing-backlog`: all 48 remaining
+foundry-iq routing-only stimuli (the largest routing-only group). Each keeps
+its `skill-invocation` grader as `skill_invocation` and maps
+`output-not-matches` to a `text` grader with `regex_not_match`. To stay within
+the run-time budget the suite runs one trial per task instead of the upstream
+five, so a single miss fails a case.
+
+At upstream `92a006f2`, 118 eval files define 1,020 stimuli (three more than
+at `cdf1a544`: two azure-advisor-actionability stimuli, one with an
+`output-matches` grader, and one microsoft-foundry E2E stimulus with fixtures
+and shell tool-call graders). 81 are converted and 939 remain. The table below
+is the per-blocker inventory measured at `cdf1a544` (984 unconverted); the
+v0.43.0 run converted the 48 foundry-iq routing stimuli from its last row and
+added the three new stimuli above, which it didn't classify. Each stimulus is
+counted once, under the first blocker that applies, in this order:
 
 | Blocker | Stimuli | Why it was not converted |
 |---|---|---|
@@ -168,14 +243,14 @@ Waza v0.42.5 eval schema and are unmapped.
 
 ## Execution
 
-Pinned Waza version: **v0.42.9** (`waza-windows-amd64.exe`, asset ID
-`908643040`, SHA-256
-`a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927`). This
+Pinned Waza version: **v0.43.0** (`waza-windows-amd64.exe`, asset ID
+`974781093`, SHA-256
+`6a98dfc05afd16f4c49e20733004c72773c2c79d1294c3e3ab57b983429b59b0`). This
 branch has no Waza workflow, action or installer, so this is the only pin.
 Download that asset from the
-[v0.42.9 release](https://github.com/microsoft/waza/releases/tag/v0.42.9),
+[v0.43.0 release](https://github.com/microsoft/waza/releases/tag/v0.43.0),
 verify its SHA-256 against the release's `checksums.txt`, and confirm that
-`waza --version` reports `0.42.9`. Don't use a global install, the latest
+`waza --version` reports `0.43.0`. Don't use a global install, the latest
 installer or a source build. A later dogfood run updates this pin on its own
 branch.
 
@@ -184,9 +259,9 @@ configuration, temporary directory, and output directory. From the repository
 root, preflight a suite with:
 
 ```powershell
-$waza = 'C:\path\to\waza-v0.42.9\waza-windows-amd64.exe'
-$expected = 'a81c27239c066a21786e50e5920bcd50534e6ddfe81906ca3b7fc1e8c8b81927'
-if ((Get-FileHash $waza -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'Waza binary is not the pinned v0.42.9 asset' }
+$waza = 'C:\path\to\waza-v0.43.0\waza-windows-amd64.exe'
+$expected = '6a98dfc05afd16f4c49e20733004c72773c2c79d1294c3e3ab57b983429b59b0'
+if ((Get-FileHash $waza -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'Waza binary is not the pinned v0.43.0 asset' }
 & $waza --no-telemetry --no-update-check preflight 'dogfood\waza\observability\eval.yaml'
 ```
 
@@ -204,13 +279,102 @@ personal and plugin skills from the default home appear in the actor's
 available skills and are invoked even though `skill_directories` is explicit,
 which inflates duration and tool-policy error trials (see below).
 
+Even with an isolated home, actors in the v0.43.0 and v0.42.9 runs invoked
+skills that aren't in the suite's `skill_directories` (for example
+`azure-diagnostics`, `azure-quotas`, `azure-kusto` and `budget-health`),
+and the `skill` tool reported them as loaded. A one-task A/B run showed the same
+with and without `mcp_servers`, so the MCP mapping doesn't cause it. Their source
+isn't identified: they're not in the isolated home or the bundled Copilot SDK
+cache, and Waza strips `session.skills_loaded` payloads from transcripts.
+The `skill_invocation` graders score these calls correctly (`allow_extra`).
+
 The shared `observability/dogfood-router.agent.md` permits only the `skill`
 tool. When the model calls another tool (for example `view`), Waza records the
 trial as `error` with a tool-policy violation. This restriction prevents
 comparison with the upstream runner's unrestricted tool policy and is not a
 general-purpose execution sandbox.
 
-## Observed results (Waza v0.42.9, 2026-12-19)
+## Observed results (Waza v0.43.0, 2026-12-30)
+
+Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
+whole-suite runs with the plugin `mcp_servers` mapping above. v0.43.0 and
+v0.42.9 each ran their six suites sequentially, the two versions ran
+concurrently on the same inputs, and the backlog suite ran alongside them on
+v0.43.0 only, so durations include shared host load. A case passes only if all
+of its trials pass. Duration is Waza's reported suite duration. USD cost was
+not reported.
+
+| Converted suite | Cases passed | Trials passed (errors) | Score | Duration (s) | Input / output tokens | Premium requests | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 206.4 | 529,809 / 7,561 | 15 | 76.26 |
+| cost-routing | 0/2 | 1/6 (0) | 0.56 | 87.3 | 294,571 / 5,675 | 6 | 30.03 |
+| kusto-graph-routing | 2/3 | 14/15 (1) | 0.98 | 277.3 | 450,042 / 8,011 | 15 | 65.54 |
+| local-routing | 4/5 | 12/15 (0) | 0.90 | 465.4 | 1,640,288 / 24,626 | 15 | 140.07 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 33.6 | 111,030 / 2,238 | 4 | 18.18 |
+| foundry-iq-routing | 16/16 | 80/80 (0) | 1.00 | 1,768.8 | 5,202,561 / 103,965 | 80 | 603.33 |
+| **Total** | **28/33** | **121/135 (1)** | n/a | **2,838.8** | **8,228,301 / 152,076** | **135** | **933.41** |
+| foundry-iq-routing-backlog (new, 1 trial) | 37/48 | 37/48 (1) | 0.86 | 1,517.8 | 4,561,785 / 84,235 | 48 | 492.03 |
+
+### Comparison with Waza v0.42.9 (same inputs, same session, isolated home)
+
+| Converted suite | Cases | Trials (errors) | Score | Duration (s) | Input / output tokens | Premium | AI credits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| azure-support-routing | 2/3 | 10/15 (0) | 0.89 | 221.1 | 560,705 / 8,087 | 15 | 77.85 |
+| cost-routing | 1/2 | 3/6 (0) | 0.63 | 101.0 | 340,543 / 7,009 | 6 | 33.23 |
+| kusto-graph-routing | 2/3 | 12/15 (2) | 0.93 | 292.2 | 460,387 / 9,314 | 15 | 67.02 |
+| local-routing | 3/5 | 11/15 (1) | 0.89 | 447.0 | 1,206,078 / 24,447 | 15 | 128.67 |
+| observability | 4/4 | 4/4 (0) | 1.00 | 35.4 | 111,083 / 2,528 | 4 | 18.49 |
+| foundry-iq-routing | 16/16 | 80/80 (0) | 1.00 | 1,832.6 | 5,118,413 / 108,115 | 80 | 616.44 |
+| **Total** | **28/33** | **120/135 (3)** | n/a | **2,929.3** | **7,797,209 / 159,500** | **135** | **941.70** |
+
+Premium requests are identical (135). On v0.43.0 total duration is 3.1% lower,
+AI credits 0.9% lower, input tokens 5.5% higher (mostly local-routing, 1.64M vs
+1.21M) and output tokens 4.7% lower. That's within the run-to-run variance seen
+in earlier runs. No Waza performance regression was observed.
+
+`waza gate --on-task-regression warn` (v0.43.0 against v0.42.9) passed five
+suites and failed cost-routing (50% to 0% case pass rate):
+cost-cost-estimation-14 went from p/p/p to f/p/f, a `cost-governance` routing
+miss. An earlier pass of the same inputs in this session, interrupted before
+its results were kept, had v0.43.0 at 4/6 trials and v0.42.9 at 3/6 for this
+suite, so this is model routing variance. support-azure-fault-02,
+cost-cost-governance-15 and local-azure-local-multi-rack-08 fail every trial
+on both versions, as in earlier runs. Every failing trial on both versions is
+a skill-routing miss and every error trial a router tool-policy denial.
+
+The backlog suite's 11 failing cases are 10 `foundry-iq` routing misses
+(entity-graph-build 01/02, entity-graph-provision-01, graph-guide-01,
+grounding-build-02, grounding-provision-03, ontology-consume-03, search
+02/03/08) and one tool-policy error (grounding-build-03, `view` and `bash`
+denied). Every `regex_not_match` grader passed.
+
+### Release-specific verification (v0.43.0)
+
+- Per-trial transcripts (microsoft/waza#1553): with five trials, each
+  `--transcript-dir` file holds a `trials` array with each trial's own status,
+  transcript, validations, output and session. v0.42.9 still writes the mixed
+  per-task file.
+- Fault classification (#1632): a verdict exit 1 (failed graders) prints no
+  fault line. A missing eval spec prints
+  `waza: setup problem (run_spec_not_found), not a waza bug.` and exits 2;
+  `WAZA_ERROR_FORMAT=json` prints the same as one JSON object with
+  `fault: user`. A run whose only errors are tool-policy denials exits 2 and
+  prints `setup problem (run_tool_policy_denied)`.
+- In that tool-policy case, v0.43.0's final summary line repeats the denial
+  text. `results.json` stores it once, and v0.42.9 prints it once:
+
+  ```text
+  Negative: generic security query without IRQL (run 3): tool policy violation: 1 tool call(s) denied by .agent.md `tools:` policy: tool policy violation: 1 tool call(s) denied by .agent.md `tools:` policy
+  ```
+
+  The tagged source's `BenchmarkError.Error()` appends the classified cause,
+  which has the same text as the last detail line. Cosmetic; not filed in this
+  run.
+- `waza gate` stray positional operands (#1651) now fail as usage errors with
+  exit 2 (v0.42.9: exit 3). Unknown flags exit 2 on both versions, although
+  `waza gate --help` lists exit 3 for bad flags.
+
+## Previous results (Waza v0.42.9, 2026-12-19)
 
 Windows 11, Copilot SDK executor, `claude-sonnet-5`, isolated home per suite,
 whole-suite runs. v0.42.9 and v0.42.8 each ran their suites sequentially, and
@@ -266,7 +430,7 @@ on both versions. Every failing trial on both versions was a skill-routing
 miss and every error trial a tool-policy denial, which isn't a Waza fault. No
 Waza correctness or performance regression was observed.
 
-### Release-specific verification (v0.42.9)
+### Release-specific verification (v0.42.9 run)
 
 - `waza run --help` (microsoft/waza#1492): v0.42.8 printed
   `--snapshot waza replay` because backticks in the usage text were parsed as
@@ -284,7 +448,7 @@ Waza correctness or performance regression was observed.
 - Container usage metrics after a runner timeout (microsoft/waza#1490) weren't
   exercised: these suites don't use a container runner.
 
-### Known issue found in this run
+### Known issue found in the v0.42.9 run
 
 With more than one trial per task, the `--transcript-dir` file for a task
 concatenates every trial's events but keeps only the last trial's
