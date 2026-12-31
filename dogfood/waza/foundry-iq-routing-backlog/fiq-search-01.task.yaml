@@ -1,0 +1,25 @@
+id: fiq-search-01
+name: Diagnose knowledge base access denied
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Diagnose knowledge
+  base access denied'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: My Foundry IQ knowledge base returns 403 Forbidden when my agent queries it. Help me find out
+    which identity and role assignment is missing.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

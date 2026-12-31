@@ -1,0 +1,25 @@
+id: fiq-topic-graph-build-01
+name: Plan a Topic Graph build from a source index
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-build.eval.yaml; stimulus: Plan a
+  Topic Graph build from a source index'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: I have an Azure AI Search index of public documents with stored chunk vectors. Plan a Topic
+    Graph community build and show me the approval card before applying anything.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

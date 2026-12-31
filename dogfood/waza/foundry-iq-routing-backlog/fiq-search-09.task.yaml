@@ -1,0 +1,25 @@
+id: fiq-search-09
+name: Clean up a test knowledge base
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Clean up a test knowledge
+  base'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Remove the test knowledge base and knowledge source I created in Azure AI Search yesterday,
+    but keep the search service and the original index.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

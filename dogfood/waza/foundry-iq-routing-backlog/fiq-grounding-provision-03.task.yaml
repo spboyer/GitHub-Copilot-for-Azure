@@ -1,0 +1,24 @@
+id: fiq-grounding-provision-03
+name: Create a Basic Search service for grounding
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-provision.eval.yaml; stimulus: Create
+  a Basic Search service for grounding'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Create a Basic Search service in westus2 to host a grounding index.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

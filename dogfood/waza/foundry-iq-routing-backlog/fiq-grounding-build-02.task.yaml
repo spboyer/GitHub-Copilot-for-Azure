@@ -1,0 +1,24 @@
+id: fiq-grounding-build-02
+name: Build a grounding index from an entity list
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-build.eval.yaml; stimulus: Build a
+  grounding index from an entity list'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Build an Azure AI Search grounding index from my entity list with canonical IDs, names and aliases.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

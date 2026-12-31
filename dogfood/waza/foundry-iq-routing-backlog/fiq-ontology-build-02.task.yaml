@@ -1,0 +1,25 @@
+id: fiq-ontology-build-02
+name: Refine the latest draft
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-build.eval.yaml; stimulus: Refine the
+  latest draft'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Refine the latest ontology draft against my competency questions and show me the approval card
+    before spending anything.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

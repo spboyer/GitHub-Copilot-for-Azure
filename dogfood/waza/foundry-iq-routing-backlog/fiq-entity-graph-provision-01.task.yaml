@@ -1,0 +1,25 @@
+id: fiq-entity-graph-provision-01
+name: Provision Entity Graph infrastructure
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-provision.eval.yaml; stimulus: Provision
+  Entity Graph infrastructure'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: 'Set up the Azure resources for an Enterprise Knowledge Graph: a Search service, storage account
+    and Azure OpenAI. Check quota first and show me the approval before creating anything.'
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

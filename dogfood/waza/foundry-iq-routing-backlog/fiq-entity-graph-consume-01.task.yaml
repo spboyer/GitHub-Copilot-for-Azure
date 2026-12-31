@@ -1,0 +1,25 @@
+id: fiq-entity-graph-consume-01
+name: Multi-hop impact question
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-consume.eval.yaml; stimulus: Multi-hop
+  impact question'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Using the published enterprise knowledge graph, which customers are affected if supplier Northwind
+    is delayed? Cite the source files.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

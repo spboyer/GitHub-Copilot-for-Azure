@@ -1,0 +1,24 @@
+id: fiq-ontology-consume-01
+name: Browse the current ontology
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-consume.eval.yaml; stimulus: Browse
+  the current ontology'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Which ontology versions exist, and what classes does my current approved ontology contain?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

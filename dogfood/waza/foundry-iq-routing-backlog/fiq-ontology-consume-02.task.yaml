@@ -1,0 +1,25 @@
+id: fiq-ontology-consume-02
+name: Evidence and diff
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-consume.eval.yaml; stimulus: Evidence
+  and diff'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: In my Foundry IQ ontology, explain why the Organization class exists from its cited evidence,
+    and show what changed between ontology version 2 and version 3.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

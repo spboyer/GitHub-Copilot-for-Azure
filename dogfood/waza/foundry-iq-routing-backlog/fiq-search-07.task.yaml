@@ -1,0 +1,25 @@
+id: fiq-search-07
+name: Handle provisioning throttling
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Handle provisioning
+  throttling'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Creating knowledge sources in my Azure AI Search service keeps failing with 429 errors. Is it
+    a service limit or capacity problem, and what should I change?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

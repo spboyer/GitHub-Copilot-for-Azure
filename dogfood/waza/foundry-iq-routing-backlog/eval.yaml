@@ -1,0 +1,33 @@
+name: foundry-iq-routing-backlog
+scenario: foundry-iq-routing-backlog
+description: Backlog routing checks converted from the pinned upstream foundry-iq evals (one trial per task for run-time budget).
+skill: dogfood-router
+schemaVersion: '2.0'
+version: '1.0'
+config:
+  trials_per_task: 1
+  timeout_seconds: 600
+  parallel: false
+  executor: copilot-sdk
+  model: claude-sonnet-5
+  inject_skill_body: false
+  skill_directories:
+  - ..\observability
+  - ..\..\..\plugins\foundry-iq-skills\skills\foundry-iq
+  required_skills:
+  - foundry-iq
+  mcp_servers:
+    azure:
+      type: stdio
+      command: npx
+      args:
+      - -y
+      - '@azure/mcp@4.0.0-beta.14'
+      - server
+      - start
+metrics:
+- name: task_completion
+  weight: 1.0
+  threshold: 0.8
+tasks:
+- '*.task.yaml'

@@ -1,0 +1,25 @@
+id: fiq-entity-graph-provision-02
+name: Connect Entity Graph to existing resources
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-provision.eval.yaml; stimulus: Connect
+  Entity Graph to existing resources'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Connect Entity Graph to my existing Azure AI Search service, storage account and Azure OpenAI
+    account and check roles read-only.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

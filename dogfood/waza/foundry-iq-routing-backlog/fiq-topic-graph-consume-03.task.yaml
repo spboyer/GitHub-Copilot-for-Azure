@@ -1,0 +1,25 @@
+id: fiq-topic-graph-consume-03
+name: Rank a topic's most typical articles
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-consume.eval.yaml; stimulus: Rank
+  a topic''s most typical articles'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Show the most typical articles in one Topic Graph community and check whether my question's
+    premise matches that evidence.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

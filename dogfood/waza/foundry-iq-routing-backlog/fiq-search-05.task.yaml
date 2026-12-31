@@ -1,0 +1,25 @@
+id: fiq-search-05
+name: Write a knowledge base REST payload
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Write a knowledge
+  base REST payload'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Give me the REST request to create a Foundry IQ knowledge base over my existing search index,
+    and tell me which API version I should use.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

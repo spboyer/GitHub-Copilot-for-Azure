@@ -1,0 +1,25 @@
+id: fiq-search-06
+name: Ground an existing Foundry agent
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Ground an existing
+  Foundry agent'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: I already have a Foundry agent and a knowledge base. Connect the knowledge base so the agent's
+    answers are grounded in my documents without recreating the agent.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

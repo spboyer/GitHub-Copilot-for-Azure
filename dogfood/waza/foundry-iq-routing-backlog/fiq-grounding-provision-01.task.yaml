@@ -1,0 +1,24 @@
+id: fiq-grounding-provision-01
+name: Connect grounding to an existing Search service
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-provision.eval.yaml; stimulus: Connect
+  grounding to an existing Search service'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Connect grounding to my existing Azure AI Search service.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

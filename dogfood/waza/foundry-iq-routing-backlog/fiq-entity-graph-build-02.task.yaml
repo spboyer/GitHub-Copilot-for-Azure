@@ -1,0 +1,24 @@
+id: fiq-entity-graph-build-02
+name: Check Entity Graph build status
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-build.eval.yaml; stimulus: Check
+  Entity Graph build status'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: What is the status and progress of my Enterprise Knowledge Graph build? Include timings.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

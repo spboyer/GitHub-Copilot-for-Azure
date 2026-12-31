@@ -1,0 +1,25 @@
+id: fiq-ontology-build-01
+name: Plan an ontology proposal
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-build.eval.yaml; stimulus: Plan an ontology
+  proposal'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Connect to my Topic Graph descriptor and plan an ontology proposal for the corpus with a one-dollar
+    model spend cap.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

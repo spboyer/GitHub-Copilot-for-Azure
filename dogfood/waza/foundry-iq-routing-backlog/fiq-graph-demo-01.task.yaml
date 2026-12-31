@@ -1,0 +1,24 @@
+id: fiq-graph-demo-01
+name: Run the graph chain demo
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-demo.eval.yaml; stimulus: Run the graph
+  chain demo'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: 'Show me what Foundry IQ graph can do: run the guided demo on the sample earnings calls.'
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

@@ -1,0 +1,25 @@
+id: fiq-grounding-consume-03
+name: Explain an unmapped grounding profile role
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-consume.eval.yaml; stimulus: Explain
+  an unmapped grounding profile role'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: My Azure AI Search grounding index check says a graph profile role is unmapped. Why, and how
+    do I fix it?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

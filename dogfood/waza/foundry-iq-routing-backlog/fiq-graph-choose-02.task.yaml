@@ -1,0 +1,24 @@
+id: fiq-graph-choose-02
+name: Which Entity Graph ontology option
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-choose.eval.yaml; stimulus: Which Entity
+  Graph ontology option'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: 'Which ontology option should I use for an Entity Graph: OWL, Schema.org or none?'
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

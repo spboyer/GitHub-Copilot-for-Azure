@@ -1,0 +1,24 @@
+id: fiq-graph-guide-03
+name: When is an ontology needed
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-guide.eval.yaml; stimulus: When is an ontology
+  needed'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: When do I need an ontology for an entity and relationship graph on Azure AI Search?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

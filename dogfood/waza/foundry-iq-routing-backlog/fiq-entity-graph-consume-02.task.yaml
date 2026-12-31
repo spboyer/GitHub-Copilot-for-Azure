@@ -1,0 +1,25 @@
+id: fiq-entity-graph-consume-02
+name: Entity relationships lookup
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-consume.eval.yaml; stimulus: Entity
+  relationships lookup'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: 'Show how the entities in my Entity Graph corpus relate to each other: who owns which product
+    and which contracts mention them.'
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

@@ -1,0 +1,25 @@
+id: fiq-search-08
+name: Diagnose private endpoint connectivity
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Diagnose private
+  endpoint connectivity'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: After I enabled a private endpoint on my Azure AI Search service, queries from my VNet fail.
+    How do I check DNS resolution and network access?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

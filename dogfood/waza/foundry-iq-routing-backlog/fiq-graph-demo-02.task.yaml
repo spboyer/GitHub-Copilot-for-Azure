@@ -1,0 +1,25 @@
+id: fiq-graph-demo-02
+name: Chain Entity Graph, Topic Graph and ontology
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-demo.eval.yaml; stimulus: Chain Entity
+  Graph, Topic Graph and ontology'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Walk me through chaining Entity Graph, Topic Graph communities and the ontology toolkit on one
+    dataset, naming every approval.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

@@ -1,0 +1,25 @@
+id: fiq-search-03
+name: Improve retrieval relevance
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Improve retrieval
+  relevance'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Answers from my Azure AI Search index miss obvious matches. How should I tune hybrid keyword
+    and vector queries with semantic ranking to improve relevance?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

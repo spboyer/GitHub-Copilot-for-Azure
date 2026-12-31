@@ -1,0 +1,24 @@
+id: fiq-graph-guide-02
+name: Compare approaches
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-guide.eval.yaml; stimulus: Compare approaches'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Compare Foundry IQ knowledge bases, an Entity Graph and GraphRAG topic communities. Which fits
+    multi-hop questions?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

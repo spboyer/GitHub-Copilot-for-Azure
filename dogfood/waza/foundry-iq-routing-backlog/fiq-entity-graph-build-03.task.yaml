@@ -1,0 +1,24 @@
+id: fiq-entity-graph-build-03
+name: Refresh an Entity Graph with Schema.org types
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-build.eval.yaml; stimulus: Refresh
+  an Entity Graph with Schema.org types'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Refresh my Entity Graph with the updated documents, using Schema.org as the ontology.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

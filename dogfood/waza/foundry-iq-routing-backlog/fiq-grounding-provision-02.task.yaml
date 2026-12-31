@@ -1,0 +1,24 @@
+id: fiq-grounding-provision-02
+name: Check Search roles and preview API for grounding
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-provision.eval.yaml; stimulus: Check
+  Search roles and preview API for grounding'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Does my Search service have the roles and preview API needed for a grounding index?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

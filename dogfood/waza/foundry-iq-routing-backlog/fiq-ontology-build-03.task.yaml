@@ -1,0 +1,24 @@
+id: fiq-ontology-build-03
+name: Approve and export
+description: 'Source: evals\foundry-iq-skills\foundry-iq\ontology-build.eval.yaml; stimulus: Approve and
+  export'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Review version 2 of the ontology, approve it, and export it to an .owl file.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

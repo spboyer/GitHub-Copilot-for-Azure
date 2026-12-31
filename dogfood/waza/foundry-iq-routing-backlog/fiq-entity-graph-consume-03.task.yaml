@@ -1,0 +1,24 @@
+id: fiq-entity-graph-consume-03
+name: Graph traversal with depth
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-consume.eval.yaml; stimulus: Graph
+  traversal with depth'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: Traverse the Entity Graph two hops from the Contoso account and list the related documents.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

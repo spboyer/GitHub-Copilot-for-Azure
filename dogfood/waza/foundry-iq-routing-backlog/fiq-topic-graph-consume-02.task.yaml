@@ -1,0 +1,24 @@
+id: fiq-topic-graph-consume-02
+name: Diagnose blocked Topic Graph browsing
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-consume.eval.yaml; stimulus: Diagnose
+  blocked Topic Graph browsing'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: I cannot read my Topic Graph index. Check my descriptor, sign-in and reader access.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

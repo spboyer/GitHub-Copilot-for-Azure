@@ -1,0 +1,24 @@
+id: fiq-topic-graph-build-02
+name: Publish a verified Topic Graph generation
+description: 'Source: evals\foundry-iq-skills\foundry-iq\topic-graph-build.eval.yaml; stimulus: Publish
+  a verified Topic Graph generation'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: The Topic Graph generation verified cleanly. Publish it and tell me which readers keep access.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

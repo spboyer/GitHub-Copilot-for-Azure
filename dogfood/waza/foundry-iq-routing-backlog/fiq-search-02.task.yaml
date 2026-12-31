@@ -1,0 +1,25 @@
+id: fiq-search-02
+name: Diagnose stale indexer content
+description: 'Source: evals\foundry-iq-skills\foundry-iq\search.eval.yaml; stimulus: Diagnose stale indexer
+  content'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: My Azure AI Search indexer stopped picking up new blobs two days ago and the index still shows
+    old documents. What read-only checks should I run to find out why?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

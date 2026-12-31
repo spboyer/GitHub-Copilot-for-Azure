@@ -1,0 +1,24 @@
+id: fiq-grounding-consume-02
+name: List predicates and graph names in a grounding index
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-consume.eval.yaml; stimulus: List predicates
+  and graph names in a grounding index'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Which predicates and graph names are in my Azure AI Search grounding index?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

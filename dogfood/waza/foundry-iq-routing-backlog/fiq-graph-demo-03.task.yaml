@@ -1,0 +1,24 @@
+id: fiq-graph-demo-03
+name: Demo questions plain search misses
+description: 'Source: evals\foundry-iq-skills\foundry-iq\graph-demo.eval.yaml; stimulus: Demo questions
+  plain search misses'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: What questions does the Foundry IQ graph demo ask that plain search can't answer well?
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

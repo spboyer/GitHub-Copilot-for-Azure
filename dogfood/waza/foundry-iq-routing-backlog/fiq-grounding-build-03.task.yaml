@@ -1,0 +1,25 @@
+id: fiq-grounding-build-03
+name: Align a grounding index graph name
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-build.eval.yaml; stimulus: Align a
+  grounding index graph name'
+tags:
+- integration
+- full
+- llm
+- routing
+inputs:
+  prompt: My Azure AI Search grounding index resolves no entity names. Align its graph name with my Entity
+    Graph.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

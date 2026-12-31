@@ -1,0 +1,25 @@
+id: fiq-entity-graph-build-01
+name: Plan an Entity Graph build from a corpus and OWL ontology
+description: 'Source: evals\foundry-iq-skills\foundry-iq\entity-graph-build.eval.yaml; stimulus: Plan
+  an Entity Graph build from a corpus and OWL ontology'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: I have a folder of contracts and an OWL ontology. Plan an Enterprise Knowledge Graph build on
+    Azure AI Search and show me the plan before applying anything.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace

@@ -1,0 +1,24 @@
+id: fiq-grounding-consume-01
+name: Check a grounding index and sample edges
+description: 'Source: evals\foundry-iq-skills\foundry-iq\grounding-consume.eval.yaml; stimulus: Check
+  a grounding index and sample edges'
+tags:
+- integration
+- smoke
+- llm
+- routing
+inputs:
+  prompt: Check my Azure AI Search grounding index for problems and sample a few edges.
+graders:
+- name: skill-route
+  type: skill_invocation
+  config:
+    allow_extra: true
+    mode: any_order
+    required_skills:
+    - foundry-iq
+- name: no-fatal-output
+  type: text
+  config:
+    regex_not_match:
+    - (?i)fatal error|unhandled exception|stack trace
