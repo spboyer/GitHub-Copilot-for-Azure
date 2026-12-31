@@ -1,15 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import * as path from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { harborExport, harborExportAll } from "../harbor-export.ts";
+import { buildEarlyTerminateHookFiles, harborExport, harborExportAll } from "../harbor-export.ts";
 
 const { readDirectory } = vi.hoisted(() => ({ readDirectory: vi.fn() }));
 
 vi.mock("node:child_process", () => ({ execFileSync: vi.fn() }));
 vi.mock("node:fs", () => ({
+  copyFileSync: vi.fn(),
+  mkdirSync: vi.fn(),
   existsSync: vi.fn(() => false),
   lstatSync: vi.fn(),
   rmSync: vi.fn(),
@@ -30,6 +32,8 @@ const vallyEntry = path.join(
 );
 const exporterEntry = require.resolve("@microsoft/vally-exporter-harbor");
 const dockerfilePath = path.join(taskDir, "environment", "Dockerfile");
+const untaggedSuite = "stimuli:\n  - name: Query Logs\n";
+const dockerfile = 'FROM ubuntu:24.04\nUSER root\nWORKDIR /app\nCOPY ["fixture/", "/app/fixture/"]\n';
 
 describe("harborExport", () => {
   beforeEach(() => {
@@ -41,8 +45,7 @@ describe("harborExport", () => {
     readDirectory.mockReturnValue([
       { name: "query-logs", isDirectory: () => true },
     ]);
-    vi.mocked(readFileSync).mockReturnValue(
-      'FROM ubuntu:24.04\nUSER root\nWORKDIR /app\nCOPY ["fixture/", "/app/fixture/"]\n');
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath ? untaggedSuite : dockerfile);
   });
 
   test("exports tasks and patches the Dockerfile without building an image", () => {
@@ -66,10 +69,124 @@ describe("harborExport", () => {
       'COPY ["fixture/", "/app/fixture/"]',
       "",
     ].join("\n"));
+    expect(copyFileSync).not.toHaveBeenCalled();
+  });
+
+  test("adds early-terminate hooks for hook-enforceable conditions and copies them into the image", () => {
+    const conditions = [
+      { type: "skill-call", skill: "azure-kusto" },
+      { type: "tool-call-count", count: 3 },
+      { type: "assistant-message-match", contentPattern: "done" },
+    ];
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath ? [
+      "stimuli:",
+      "  - name: Query Logs",
+      "    tags:",
+      `      earlyTerminate: '${JSON.stringify(conditions)}'`,
+      "",
+    ].join("\n") : "FROM ubuntu:24.04\nUSER root\nWORKDIR /app\nENTRYPOINT []\n");
+
+    harborExport(evalPath);
+
+    const hooksDir = path.join(taskDir, "environment", "vally-hooks");
+    const written = new Map(vi.mocked(writeFileSync).mock.calls.map(([file, content]) => [file, String(content)]));
+    expect(written.get(dockerfilePath)?.endsWith('ENTRYPOINT []\nCOPY ["vally-hooks/", "/opt/vally/hooks/"]\n')).toBe(true);
+    expect(copyFileSync).toHaveBeenCalledExactlyOnceWith(
+      path.join(root, "tests", "vally", "harbor-hooks", "early-terminate.mjs"),
+      path.join(hooksDir, "scripts", "early-terminate.mjs"),
+    );
+    expect(JSON.parse(written.get(path.join(hooksDir, "early-terminate", "conditions.json"))!)).toEqual({
+      stimulus: "Query Logs",
+      conditions: conditions.slice(0, 2),
+      unsupported: conditions.slice(2),
+    });
+    const script = "node /opt/vally/hooks/scripts/early-terminate.mjs";
+    expect(JSON.parse(written.get(path.join(hooksDir, "copilot-hooks.json"))!).hooks.PreToolUse[0].bash)
+      .toBe(`${script} --harness copilot --event pre`);
+    const claudeHooks = JSON.parse(written.get(path.join(hooksDir, "claude-hooks.json"))!).hooks;
+    expect(Object.keys(claudeHooks)).toEqual(["PreToolUse", "PostToolUse"]);
+    expect(claudeHooks.PostToolUse[0].hooks[0].command).toBe(`${script} --harness claude --event post`);
+  });
+
+  test("registers PreToolUse for post-only conditions so later tool calls are denied after a match", () => {
+    const files = buildEarlyTerminateHookFiles("Query Logs", [{ type: "skill-call", skill: "azure-kusto" }])!;
+
+    expect(Object.keys(JSON.parse(files["copilot-hooks.json"]).hooks)).toEqual(["PreToolUse", "PostToolUse"]);
+    expect(Object.keys(JSON.parse(files["claude-hooks.json"]).hooks)).toEqual(["PreToolUse", "PostToolUse"]);
+  });
+
+  test("does not add hooks when only non-hook conditions are configured", () => {
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath ? [
+      "stimuli:",
+      "  - name: Query Logs",
+      "    tags:",
+      `      earlyTerminate: '${JSON.stringify([{ type: "assistant-message-match", contentPattern: "done" }])}'`,
+      "",
+    ].join("\n") : dockerfile);
+
+    harborExport(evalPath);
+
+    expect(writeFileSync).toHaveBeenCalledExactlyOnceWith(dockerfilePath, expect.not.stringContaining("vally-hooks"));
+    expect(copyFileSync).not.toHaveBeenCalled();
+  });
+
+  test("rejects an earlyTerminate tag that is not a JSON array before export", () => {
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath
+      ? "stimuli:\n  - name: Query Logs\n    tags:\n      earlyTerminate: '{}'\n" : dockerfile);
+
+    expect(() => harborExport(evalPath)).toThrow(`${evalPath}: stimulus "Query Logs": tags.earlyTerminate must be a JSON-encoded array`);
+    expect(execFileSync).not.toHaveBeenCalled();
+  });
+
+  test("installs suite dependencies only for stimuli that inherit or request them", () => {
+    readDirectory.mockReturnValue(["query-logs", "no-tools", "explicit-azd"]
+      .map(name => ({ name, isDirectory: () => true })));
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath ? `
+tags:
+  harborDependencies: '["azd"]'
+stimuli:
+  - name: Query Logs
+  - name: No Tools
+    tags:
+      harborDependencies: '[]'
+  - name: Explicit azd
+    tags:
+      harborDependencies: '["azd", "azd"]'
+` : dockerfile);
+
+    harborExport(evalPath);
+
+    const outputs = new Map(vi.mocked(writeFileSync).mock.calls.map(([file, contents]) => [
+      path.basename(path.dirname(path.dirname(String(file)))),
+      String(contents),
+    ]));
+    for (const name of ["query-logs", "explicit-azd"]) {
+      expect(outputs.get(name)).toMatch(/USER root[\s\S]+# Harbor dependency: azd[\s\S]+azd version[\s\S]+WORKDIR \/app/);
+      expect(outputs.get(name)?.match(/# Harbor dependency: azd/g)).toHaveLength(1);
+    }
+    expect(outputs.get("no-tools")).not.toContain("# Harbor dependency: azd");
+  });
+
+  test.each([
+    ["'[\"missing\"]'", 'unknown Harbor dependency "missing"'],
+    ["'[\"azd\"'", "tags.harborDependencies must be a JSON-encoded array"],
+    ["[azd]", "tags.harborDependencies must be a JSON-encoded array"],
+  ])("rejects invalid stimulus dependency tag %s before export", (value, message) => {
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath ? `
+stimuli:
+  - name: Query Logs
+    tags:
+      harborDependencies: ${value}
+` : dockerfile);
+
+    expect(() => harborExport(evalPath)).toThrow(`${evalPath}: stimulus "Query Logs": ${message}`);
+    expect(execFileSync).not.toHaveBeenCalled();
+    expect(writeFileSync).not.toHaveBeenCalled();
   });
 
   test("does not rewrite a Dockerfile that has no USER root instruction", () => {
-    vi.mocked(readFileSync).mockReturnValue("FROM ubuntu:24.04\nUSER app\n");
+    vi.mocked(readFileSync).mockImplementation(file => file === evalPath
+      ? untaggedSuite : "FROM ubuntu:24.04\nUSER app\n");
 
     expect(() => harborExport(evalPath)).toThrow(`Missing USER root in ${dockerfilePath}`);
     expect(writeFileSync).not.toHaveBeenCalled();
@@ -117,7 +234,8 @@ describe("harborExportAll", () => {
       }
       return entries;
     });
-    vi.mocked(readFileSync).mockReturnValue("FROM ubuntu:24.04\nUSER root\n");
+    vi.mocked(readFileSync).mockImplementation(file => String(file).endsWith(".yaml")
+      ? untaggedSuite : "FROM ubuntu:24.04\nUSER root\n");
   });
 
   test("recursively exports only non-fixture YAML files to distinct batch directories", () => {
