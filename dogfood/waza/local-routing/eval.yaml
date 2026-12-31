@@ -18,6 +18,15 @@ config:
   required_skills:
   - azure-local
   - azure-local-multi-rack
+  mcp_servers:
+    azure:
+      type: stdio
+      command: npx
+      args:
+      - -y
+      - '@azure/mcp@4.0.0-beta.14'
+      - server
+      - start
 metrics:
 - name: task_completion
   weight: 1.0

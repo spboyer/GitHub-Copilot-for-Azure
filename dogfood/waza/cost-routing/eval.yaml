@@ -20,6 +20,12 @@ config:
   required_skills:
   - cost-estimation
   - cost-governance
+  mcp_servers:
+    azure-resource-manager-mcp:
+      type: http
+      url: https://mcp.management.azure.com
+      headers:
+        x-mcp-toolset: CostManagement
 metrics:
 - name: task_completion
   weight: 1.0
